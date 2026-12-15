@@ -1,0 +1,13 @@
+import type { components } from "./schema";
+
+type Schemas = components["schemas"];
+
+export type Camera = Schemas["Camera"];
+export type Detection = Schemas["Detection"];
+export type Distortion = Schemas["Distortion"];
+export type EventPage = Schemas["EventPage"];
+export type Frame = Schemas["Frame"];
+export type MetricsSummary = Schemas["MetricsSummary"];
+export type ModelResult = Schemas["ModelResult"];
+export type MonitoringEvent = Schemas["Event"];
+export type RobustnessReport = Schemas["RobustnessReport"];

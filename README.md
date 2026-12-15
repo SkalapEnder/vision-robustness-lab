@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vision Robustness Lab
 
-## Getting Started
+Веб-панель для системы видеомониторинга, в которой объекты распознаёт сжатая нейросеть. Показывает события с камер, результат перепроверки сомнительных кадров полной моделью и устойчивость моделей к визуальным искажениям.
 
-First, run the development server:
+Проект по курсу Advanced Frontend. Сейчас в нём готов объём первого ассаймента.
+
+> **Данные синтетические.** Настоящего сервера и обученной модели пока нет. События, кадры и показатели точности генерирует mock-сервер в браузере, выводов о реальных моделях по ним делать нельзя.
+
+## Запуск
+
+Нужен Node.js 22.12 или новее.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Приложение откроется на http://localhost:3000. Настраивать ничего не нужно: по умолчанию включён mock-сервер.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Команда | Что делает |
+|---|---|
+| `npm run dev` | Запуск для разработки |
+| `npm run build`, затем `npm start` | Production-сборка и её запуск |
+| `npm run lint` | ESLint, включая проверку границ между модулями |
+| `npm run typecheck` | Проверка типов |
+| `npm run api:types` | Генерация типов из `contracts/openapi.json` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Подключение настоящего сервера
 
-## Learn More
+Скопируйте `.env.example` в `.env.local` и измените значения:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+NEXT_PUBLIC_API_MODE=real
+NEXT_PUBLIC_API_URL=http://localhost:8000
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Сервер должен отвечать по контракту `contracts/openapi.json` и разрешать запросы с адреса фронтенда (CORS). Эти переменные подставляются при сборке, после их изменения приложение нужно собрать заново.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Место в системе
 
-## Deploy on Vercel
+```mermaid
+flowchart LR
+  camera[IP-камера] --> edge[Edge-узел<br/>сжатая модель]
+  edge -- события и сомнительные кадры --> server[Облачный сервер<br/>полная модель, база событий]
+  server -- REST API --> web[Веб-панель<br/>этот репозиторий]
+  web --> user[Оператор и исследователь]
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+К edge-узлу панель напрямую не обращается.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Модули
+
+| Модуль | Что делает |
+|---|---|
+| `monitoring` | Лента событий, фильтры, кадр с рамками обеих моделей |
+| `metrics` | Сводные показатели и карта устойчивости к искажениям |
+| `notifications` | Уведомления о новых тревогах и ошибках загрузки |
+| `settings` | Тема, размер страницы, частота обновления |
+
+Устройство приложения и причины решений описаны в [docs/architecture.md](docs/architecture.md).
+
+## Как проверить состояния загрузки
+
+- **Загрузка:** mock-сервер отвечает с задержкой 400 мс, в это время видны заглушки.
+- **Ошибка:** на странице «Настройки» включите «Отвечать ошибкой на все запросы» и вернитесь в мониторинг.
+- **Новая тревога:** оставьте мониторинг открытым примерно на минуту, счётчик уведомлений увеличится.
+
+## Использование ИИ
+
+Архитектура, код и документация подготовлены с помощью Claude (Anthropic).

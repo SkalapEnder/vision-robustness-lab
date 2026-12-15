@@ -1,0 +1,36 @@
+.root {
+  width: min(400px, 100vw);
+  padding: var(--space-3);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+
+.title {
+  flex: 1;
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.empty {
+  color: var(--text-secondary);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.time {
+  margin-top: var(--space-1);
+  font-size: 0.8125rem;
+  opacity: 0.8;
+}

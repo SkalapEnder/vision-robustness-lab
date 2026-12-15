@@ -1,0 +1,27 @@
+.progress {
+  height: 4px;
+}
+
+.container {
+  max-height: 60vh;
+}
+
+.row {
+  cursor: pointer;
+}
+
+.select {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
