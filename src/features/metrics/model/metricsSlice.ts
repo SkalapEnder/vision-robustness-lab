@@ -1,12 +1,6 @@
 import { createSelector, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { MetricsSummary, RobustnessReport } from "@/shared/api/types";
-import {
-  emptyResource,
-  finishLoading,
-  startLoading,
-  stopLoading,
-  type Resource,
-} from "@/shared/store/resource";
+import { addResource, emptyResource, type Resource } from "@/shared/store/resource";
 import { createApiThunk } from "@/shared/store/thunk";
 import { fetchRobustness, fetchSummary } from "../api/metricsApi";
 import { buildRobustnessRows } from "./robustnessMap";
@@ -39,25 +33,8 @@ export const metricsSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    builder
-      .addCase(loadSummary.pending, (state, { meta }) => {
-        startLoading(state.summary, meta.requestId);
-      })
-      .addCase(loadSummary.fulfilled, (state, { meta, payload }) => {
-        finishLoading(state.summary, meta.requestId, payload);
-      })
-      .addCase(loadSummary.rejected, (state, { meta, payload }) => {
-        stopLoading(state.summary, meta.requestId, payload);
-      })
-      .addCase(loadRobustness.pending, (state, { meta }) => {
-        startLoading(state.robustness, meta.requestId);
-      })
-      .addCase(loadRobustness.fulfilled, (state, { meta, payload }) => {
-        finishLoading(state.robustness, meta.requestId, payload);
-      })
-      .addCase(loadRobustness.rejected, (state, { meta, payload }) => {
-        stopLoading(state.robustness, meta.requestId, payload);
-      });
+    addResource(builder, loadSummary, (state) => state.summary);
+    addResource(builder, loadRobustness, (state) => state.robustness);
   },
   selectors: {
     selectSeverity: (state) => state.severity,

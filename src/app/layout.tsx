@@ -18,7 +18,6 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // Атрибут темы ставит скрипт до гидратации, поэтому он отличается от серверного HTML.
     <html lang="ru" className={geistSans.variable} suppressHydrationWarning>
       <body>
         <InitColorSchemeScript attribute="data-color-scheme" defaultMode="system" />

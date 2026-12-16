@@ -1,12 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { Camera, EventPage, MonitoringEvent } from "@/shared/api/types";
-import {
-  emptyResource,
-  finishLoading,
-  startLoading,
-  stopLoading,
-  type Resource,
-} from "@/shared/store/resource";
+import { addResource, emptyResource, type Resource } from "@/shared/store/resource";
 import { createApiThunk } from "@/shared/store/thunk";
 import { fetchCameras, fetchEvent, fetchEvents, type EventsQuery } from "../api/eventsApi";
 
@@ -60,34 +54,9 @@ export const monitoringSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    builder
-      .addCase(loadCameras.pending, (state, { meta }) => {
-        startLoading(state.cameras, meta.requestId);
-      })
-      .addCase(loadCameras.fulfilled, (state, { meta, payload }) => {
-        finishLoading(state.cameras, meta.requestId, payload);
-      })
-      .addCase(loadCameras.rejected, (state, { meta, payload }) => {
-        stopLoading(state.cameras, meta.requestId, payload);
-      })
-      .addCase(loadEvents.pending, (state, { meta }) => {
-        startLoading(state.events, meta.requestId);
-      })
-      .addCase(loadEvents.fulfilled, (state, { meta, payload }) => {
-        finishLoading(state.events, meta.requestId, payload);
-      })
-      .addCase(loadEvents.rejected, (state, { meta, payload }) => {
-        stopLoading(state.events, meta.requestId, payload);
-      })
-      .addCase(loadEvent.pending, (state, { meta }) => {
-        startLoading(state.details, meta.requestId);
-      })
-      .addCase(loadEvent.fulfilled, (state, { meta, payload }) => {
-        finishLoading(state.details, meta.requestId, payload);
-      })
-      .addCase(loadEvent.rejected, (state, { meta, payload }) => {
-        stopLoading(state.details, meta.requestId, payload);
-      });
+    addResource(builder, loadCameras, (state) => state.cameras);
+    addResource(builder, loadEvents, (state) => state.events);
+    addResource(builder, loadEvent, (state) => state.details);
   },
   selectors: {
     selectFilters: (state) => state.filters,

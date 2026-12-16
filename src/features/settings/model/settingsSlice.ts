@@ -1,7 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 export const eventsPerPageOptions = [10, 25, 50, 100] as const;
-/** 0 означает, что автообновление выключено. */
 export const refreshOptions = [0, 10, 30, 60] as const;
 
 export interface Settings {

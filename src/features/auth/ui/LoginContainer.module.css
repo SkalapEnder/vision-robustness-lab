@@ -1,0 +1,9 @@
+.root {
+  max-width: 440px;
+  margin: var(--space-3) auto;
+}
+
+.content {
+  display: grid;
+  gap: var(--space-3);
+}

@@ -38,6 +38,7 @@ export function SettingsForm({
           </MenuItem>
         ))}
       </TextField>
+      
       <TextField
         select
         label="Событий на странице"
@@ -50,6 +51,7 @@ export function SettingsForm({
           </MenuItem>
         ))}
       </TextField>
+
       <TextField
         select
         label="Обновление ленты"

@@ -33,5 +33,5 @@ export const fetchEvent = (api: ApiClient, id: string, signal: AbortSignal) =>
 export const fetchCameras = (api: ApiClient, signal: AbortSignal) =>
   api.get<Camera[]>("/cameras", { signal });
 
-export const getFrameUrl = (api: ApiClient, frameId: string) =>
-  api.url(`/frames/${encodeURIComponent(frameId)}`);
+export const fetchFrame = (api: ApiClient, frameId: string, signal: AbortSignal) =>
+  api.getBlob(`/frames/${encodeURIComponent(frameId)}`, { signal });

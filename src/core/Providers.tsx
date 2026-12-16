@@ -4,25 +4,28 @@ import { useEffect, useState, type ReactNode } from "react";
 import CssBaseline from "@mui/material/CssBaseline";
 import { ThemeProvider } from "@mui/material/styles";
 import { Provider as StoreProvider, useSelector } from "react-redux";
+import { parseSession, sessionRestored } from "@/features/auth";
 import { parseSettings, selectSettings, settingsRestored } from "@/features/settings";
 import { ApiProvider } from "@/shared/api/ApiContext";
 import { readStorage } from "@/shared/lib/storage";
 import { PreferencesProvider } from "@/shared/preferences/PreferencesContext";
-import { api } from "./api";
-import { SETTINGS_KEY } from "./settingsKey";
-import { createStore } from "./store";
+import { createServices } from "./services";
+import { SESSION_KEY, SETTINGS_KEY } from "./storageKeys";
 import { theme } from "./theme";
 
 export function Providers({ children }: { children: ReactNode }) {
-  const [store] = useState(() => createStore({ api }));
+  const [{ api, store, initialState }] = useState(createServices);
 
   useEffect(() => {
-    // localStorage есть только в браузере, поэтому сервер всегда рисует настройки по умолчанию.
+    // Хранилище есть только в браузере, поэтому сервер рисует настройки по умолчанию и не знает о сеансе.
     store.dispatch(settingsRestored(parseSettings(readStorage(SETTINGS_KEY))));
+    store.dispatch(sessionRestored(parseSession(readStorage(SESSION_KEY, "session"))));
   }, [store]);
 
   return (
-    <StoreProvider store={store}>
+    // Страница гидратируется позже layout, когда сеанс уже восстановлен. С serverState она сначала
+    // повторяет HTML сервера и только потом переходит к текущему состоянию.
+    <StoreProvider store={store} serverState={initialState}>
       <ApiProvider value={api}>
         <ThemeProvider theme={theme}>
           <CssBaseline />

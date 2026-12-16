@@ -1,10 +1,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import Button from "@mui/material/Button";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Switch from "@mui/material/Switch";
 import { Panel } from "@/shared/ui/Panel";
 import { isMockFailureEnabled, setMockFailure } from "./failure";
+import { endAllSessions } from "./sessions";
 
 const CHANGE_EVENT = "vrl:mock-failure-change";
 
@@ -20,10 +22,10 @@ export function MockControls() {
   return (
     <Panel
       title="Демо-сервер"
-      description="Приложение работает на сгенерированных данных. Включите сбой, чтобы увидеть, как страницы ведут себя при ошибке сервера."
+      description="Приложение работает на сгенерированных данных. Здесь можно увидеть, как оно ведёт себя, когда сервер отвечает ошибкой или завершает сеанс."
     >
       <FormControlLabel
-        label="Отвечать ошибкой на все запросы"
+        label="Отвечать ошибкой на запросы данных"
         control={
           <Switch
             checked={isEnabled}
@@ -34,6 +36,9 @@ export function MockControls() {
           />
         }
       />
+      <div>
+        <Button onClick={endAllSessions}>Завершить все сеансы</Button>
+      </div>
     </Panel>
   );
 }

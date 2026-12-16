@@ -1,11 +1,9 @@
 "use client";
 
 import { useSelector } from "react-redux";
-import { useApi } from "@/shared/api/ApiContext";
 import { useAppDispatch } from "@/shared/store/useAppDispatch";
 import { LoadError } from "@/shared/ui/LoadError";
 import { Panel } from "@/shared/ui/Panel";
-import { getFrameUrl } from "../api/eventsApi";
 import { useEventDetails } from "../hooks/useEventDetails";
 import { useEventsFeed } from "../hooks/useEventsFeed";
 import {
@@ -22,12 +20,10 @@ import styles from "./MonitoringContainer.module.css";
 
 /** Связывает хранилище и загрузку данных с компонентами, которые только отображают. */
 export function MonitoringContainer() {
-  const api = useApi();
   const dispatch = useAppDispatch();
   const filters = useSelector(selectFilters);
   const { events, cameras, retry } = useEventsFeed();
   const { selectedId, details, retry: retryDetails } = useEventDetails();
-  const frame = details.data?.frame;
 
   return (
     <div className={styles.layout}>
@@ -61,10 +57,7 @@ export function MonitoringContainer() {
           <LoadError message={details.error.message} onRetry={retryDetails} />
         )}
         {selectedId && (details.data || !details.error) && (
-          <EventDetails
-            event={details.data}
-            frameUrl={frame ? getFrameUrl(api, frame.id) : null}
-          />
+          <EventDetails event={details.data} />
         )}
       </Panel>
     </div>

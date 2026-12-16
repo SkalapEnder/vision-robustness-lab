@@ -1,14 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Alert from "@mui/material/Alert";
 import type { Frame, ModelResult } from "@/shared/api/types";
 import { formatPercent } from "@/shared/lib/format";
+import { useFrameImage } from "../hooks/useFrameImage";
 import { getObjectLabel } from "../model/labels";
 import { detectionStyles } from "./detectionStyles";
 import styles from "./FrameCanvas.module.css";
 
 interface FrameCanvasProps {
   frame: Frame;
-  url: string;
   edge: ModelResult;
   full: ModelResult | null;
 }
@@ -48,28 +48,18 @@ function drawResult(
   }
 }
 
-export function FrameCanvas({ frame, url, edge, full }: FrameCanvasProps) {
+export function FrameCanvas({ frame, edge, full }: FrameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [isFailed, setIsFailed] = useState(false);
+  const { image, isFailed } = useFrameImage(frame.id);
 
   useEffect(() => {
-    const image = new Image();
-    image.onload = () => {
-      const context = canvasRef.current?.getContext("2d");
-      if (!context) return;
-      context.clearRect(0, 0, frame.width, frame.height);
-      context.drawImage(image, 0, 0, frame.width, frame.height);
-      drawResult(context, frame, edge, "edge");
-      if (full) drawResult(context, frame, full, "full");
-    };
-    image.onerror = () => setIsFailed(true);
-    image.src = url;
-
-    return () => {
-      image.onload = null;
-      image.onerror = null;
-    };
-  }, [frame, url, edge, full]);
+    const context = canvasRef.current?.getContext("2d");
+    if (!context || !image) return;
+    context.clearRect(0, 0, frame.width, frame.height);
+    context.drawImage(image, 0, 0, frame.width, frame.height);
+    drawResult(context, frame, edge, "edge");
+    if (full) drawResult(context, frame, full, "full");
+  }, [frame, image, edge, full]);
 
   if (isFailed) return <Alert severity="error">Не удалось загрузить кадр.</Alert>;
 

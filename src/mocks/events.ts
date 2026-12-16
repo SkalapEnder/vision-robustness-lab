@@ -9,14 +9,6 @@ import { createRandom } from "./random";
 
 // Все данные в этом файле сгенерированы. Это не результаты экспериментов.
 
-export const cameras: Camera[] = [
-  { id: "cam_1", name: "Въезд" },
-  { id: "cam_2", name: "Парковка, север" },
-  { id: "cam_3", name: "Парковка, юг" },
-  { id: "cam_4", name: "Склад, ворота" },
-  { id: "cam_5", name: "Склад, периметр" },
-];
-
 interface StoredEvent {
   event: MonitoringEvent;
   distortion: Distortion | null;
@@ -43,8 +35,8 @@ const distortions: Distortion[] = ["noise", "blur", "jpeg", "fog", "darkness"];
 
 const round = (value: number, digits = 3) => Number(value.toFixed(digits));
 
-function createEventSource() {
-  const random = createRandom(20261215);
+function createEventSource(cameras: Camera[], seed: number) {
+  const random = createRandom(seed);
   let counter = 0;
 
   function createDetections(isUncertain: boolean): Detection[] {
@@ -113,52 +105,12 @@ function createEventSource() {
   };
 }
 
-const createEvent = createEventSource();
-const startedAt = Date.now();
-const stored: StoredEvent[] = Array.from({ length: HISTORY_SIZE }, (_, index) =>
-  createEvent(startedAt - (HISTORY_SIZE - index) * HISTORY_STEP_MS),
-);
-let liveCount = 0;
-
-/** Пока приложение открыто, «камеры» присылают событие каждые 20 секунд, каждое второе с тревогой. */
-function addLiveEvents() {
-  const due = Math.floor((Date.now() - startedAt) / LIVE_STEP_MS);
-  while (liveCount < due) {
-    liveCount += 1;
-    stored.push(createEvent(startedAt + liveCount * LIVE_STEP_MS - 1000, liveCount % 2 === 0));
-  }
-}
-
 interface EventFilter {
   cameraId: string | null;
   from: string | null;
   to: string | null;
   onlyUncertain: boolean;
 }
-
-export function findEvents({ cameraId, from, to, onlyUncertain }: EventFilter): MonitoringEvent[] {
-  addLiveEvents();
-  const min = from ? Date.parse(from) : -Infinity;
-  const max = to ? Date.parse(to) : Infinity;
-
-  return stored
-    .map(({ event }) => event)
-    .filter((event) => {
-      const capturedAt = Date.parse(event.captured_at);
-      return (
-        (!cameraId || event.camera_id === cameraId) &&
-        (!onlyUncertain || event.is_uncertain) &&
-        capturedAt >= min &&
-        capturedAt <= max
-      );
-    })
-    .reverse();
-}
-
-export const findEvent = (id: string) => stored.find(({ event }) => event.id === id)?.event;
-
-export const findByFrame = (frameId: string) =>
-  stored.find(({ event }) => event.frame?.id === frameId);
 
 const average = (values: number[]) =>
   values.length === 0 ? 0 : values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -169,24 +121,69 @@ const labelSet = (detections: Detection[]) =>
     .sort()
     .join();
 
-export function summarizeEvents(): MetricsSummary {
-  addLiveEvents();
-  const events = stored.map(({ event }) => event);
-  const rechecked = events.flatMap(({ edge, recheck }) =>
-    recheck?.result ? [{ edge, full: recheck.result }] : [],
+/** События одного сервера. У каждого сервера своя история и свои камеры. */
+export function createEventStore(cameras: Camera[], seed: number) {
+  const createEvent = createEventSource(cameras, seed);
+  const startedAt = Date.now();
+  const stored: StoredEvent[] = Array.from({ length: HISTORY_SIZE }, (_, index) =>
+    createEvent(startedAt - (HISTORY_SIZE - index) * HISTORY_STEP_MS),
   );
+  let liveCount = 0;
 
-  return {
-    events_total: events.length,
-    edge_latency_ms: round(average(events.map(({ edge }) => edge.inference_ms)), 1),
-    cloud_latency_ms: round(average(rechecked.map(({ full }) => full.inference_ms)), 1),
-    uncertain_share: round(average(events.map((event) => (event.is_uncertain ? 1 : 0)))),
-    agreement_share: round(
-      average(
-        rechecked.map(({ edge, full }) =>
-          labelSet(edge.detections) === labelSet(full.detections) ? 1 : 0,
+  /** Пока приложение открыто, «камеры» присылают событие каждые 20 секунд, каждое второе с тревогой. */
+  function addLiveEvents() {
+    const due = Math.floor((Date.now() - startedAt) / LIVE_STEP_MS);
+    while (liveCount < due) {
+      liveCount += 1;
+      stored.push(createEvent(startedAt + liveCount * LIVE_STEP_MS - 1000, liveCount % 2 === 0));
+    }
+  }
+
+  function findEvents({ cameraId, from, to, onlyUncertain }: EventFilter): MonitoringEvent[] {
+    addLiveEvents();
+    const min = from ? Date.parse(from) : -Infinity;
+    const max = to ? Date.parse(to) : Infinity;
+
+    return stored
+      .map(({ event }) => event)
+      .filter((event) => {
+        const capturedAt = Date.parse(event.captured_at);
+        return (
+          (!cameraId || event.camera_id === cameraId) &&
+          (!onlyUncertain || event.is_uncertain) &&
+          capturedAt >= min &&
+          capturedAt <= max
+        );
+      })
+      .reverse();
+  }
+
+  const findEvent = (id: string) => stored.find(({ event }) => event.id === id)?.event;
+
+  const findByFrame = (frameId: string) =>
+    stored.find(({ event }) => event.frame?.id === frameId);
+
+  function summarizeEvents(): MetricsSummary {
+    addLiveEvents();
+    const events = stored.map(({ event }) => event);
+    const rechecked = events.flatMap(({ edge, recheck }) =>
+      recheck?.result ? [{ edge, full: recheck.result }] : [],
+    );
+
+    return {
+      events_total: events.length,
+      edge_latency_ms: round(average(events.map(({ edge }) => edge.inference_ms)), 1),
+      cloud_latency_ms: round(average(rechecked.map(({ full }) => full.inference_ms)), 1),
+      uncertain_share: round(average(events.map((event) => (event.is_uncertain ? 1 : 0)))),
+      agreement_share: round(
+        average(
+          rechecked.map(({ edge, full }) =>
+            labelSet(edge.detections) === labelSet(full.detections) ? 1 : 0,
+          ),
         ),
       ),
-    ),
-  };
+    };
+  }
+
+  return { findEvents, findEvent, findByFrame, summarizeEvents };
 }

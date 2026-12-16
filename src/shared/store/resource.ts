@@ -1,4 +1,6 @@
+import type { ActionReducerMapBuilder, AsyncThunk, Draft } from "@reduxjs/toolkit";
 import type { ApiFailure } from "../api/client";
+import type { ApiThunkConfig } from "./thunk";
 
 /** Состояние одного загружаемого ресурса. При повторной загрузке прежние данные сохраняются. */
 export interface Resource<T> {
@@ -15,32 +17,39 @@ export const emptyResource = <T>(): Resource<T> => ({
   requestId: null,
 });
 
-export function startLoading<T>(resource: Resource<T>, requestId: string) {
-  resource.status = "loading";
-  resource.requestId = requestId;
-}
-
-/** Ответ на устаревший запрос игнорируется: побеждает последний отправленный, а не последний пришедший. */
-export function finishLoading<T>(resource: Resource<T>, requestId: string, data: T) {
-  if (resource.requestId !== requestId) return;
-  resource.status = "succeeded";
-  resource.data = data;
-  resource.error = null;
-  resource.requestId = null;
-}
-
-/** Без error запрос считается отменённым. */
-export function stopLoading<T>(
-  resource: Resource<T>,
-  requestId: string,
-  error: ApiFailure | undefined,
+/**
+ * Связывает запрос с местом в состоянии, где лежит его результат.
+ * Ответ на устаревший запрос игнорируется: побеждает последний отправленный, а не последний пришедший.
+ */
+export function addResource<State, Result, Arg>(
+  builder: ActionReducerMapBuilder<State>,
+  thunk: AsyncThunk<Result, Arg, ApiThunkConfig>,
+  select: (state: Draft<State>) => Resource<Result>,
 ) {
-  if (resource.requestId !== requestId) return;
-  resource.requestId = null;
-  if (error) {
-    resource.status = "failed";
-    resource.error = error;
-  } else {
-    resource.status = resource.data === null ? "idle" : "succeeded";
-  }
+  builder
+    .addCase(thunk.pending, (state, { meta }) => {
+      const resource = select(state);
+      resource.status = "loading";
+      resource.requestId = meta.requestId;
+    })
+    .addCase(thunk.fulfilled, (state, { meta, payload }) => {
+      const resource = select(state);
+      if (resource.requestId !== meta.requestId) return;
+      resource.status = "succeeded";
+      resource.data = payload;
+      resource.error = null;
+      resource.requestId = null;
+    })
+    .addCase(thunk.rejected, (state, { meta, payload }) => {
+      const resource = select(state);
+      if (resource.requestId !== meta.requestId) return;
+      resource.requestId = null;
+      if (payload) {
+        resource.status = "failed";
+        resource.error = payload;
+      } else {
+        // Без payload запрос был отменён, это не ошибка.
+        resource.status = resource.data === null ? "idle" : "succeeded";
+      }
+    });
 }

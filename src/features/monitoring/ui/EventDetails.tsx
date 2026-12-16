@@ -9,10 +9,9 @@ import { FrameCanvas } from "./FrameCanvas";
 
 interface EventDetailsProps {
   event: MonitoringEvent | null;
-  frameUrl: string | null;
 }
 
-export function EventDetails({ event, frameUrl }: EventDetailsProps) {
+export function EventDetails({ event }: EventDetailsProps) {
   if (!event) return <Skeleton variant="rounded" height={320} />;
 
   const { edge, recheck, frame } = event;
@@ -20,8 +19,8 @@ export function EventDetails({ event, frameUrl }: EventDetailsProps) {
 
   return (
     <div className={styles.details}>
-      {frame && frameUrl ? (
-        <FrameCanvas key={frame.id} frame={frame} url={frameUrl} edge={edge} full={full} />
+      {frame ? (
+        <FrameCanvas key={frame.id} frame={frame} edge={edge} full={full} />
       ) : (
         <Alert severity="info">
           Кадра нет: камера передаёт его только для сомнительных событий и тревог.

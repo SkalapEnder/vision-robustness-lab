@@ -1,16 +1,18 @@
 import {
   createListenerMiddleware,
+  isAnyOf,
   isRejectedWithValue,
   type Dispatch,
   type Middleware,
   type UnknownAction,
 } from "@reduxjs/toolkit";
+import { loggedIn, loggedOut, sessionExpired } from "@/features/auth";
 import { loadEvents } from "@/features/monitoring";
 import { notified } from "@/features/notifications";
 import { selectSettings, settingsChanged, type settingsSlice } from "@/features/settings";
-import type { ApiFailure } from "@/shared/api/client";
-import { writeStorage } from "@/shared/lib/storage";
-import { SETTINGS_KEY } from "./settingsKey";
+import { UNAUTHORIZED, type ApiFailure } from "@/shared/api/client";
+import { removeStorage, writeStorage } from "@/shared/lib/storage";
+import { SESSION_KEY, SETTINGS_KEY } from "./storageKeys";
 
 type SettingsRootState = { settings: ReturnType<typeof settingsSlice.reducer> };
 
@@ -22,13 +24,10 @@ function createListeners() {
   listeners.startListening({
     matcher: isRejectedWithValue,
     effect: ({ payload }, { dispatch }) => {
-      dispatch(
-        notified({
-          kind: "error",
-          title: "Не удалось загрузить данные",
-          text: (payload as ApiFailure).message,
-        }),
-      );
+      const { code, message } = payload as ApiFailure;
+      // О завершённом сеансе сообщает форма входа.
+      if (code === UNAUTHORIZED) return;
+      dispatch(notified({ kind: "error", title: "Не удалось загрузить данные", text: message }));
     },
   });
 
@@ -53,6 +52,19 @@ function createListeners() {
           text: alarms.length === 1 ? `Событие ${alarms[0].id}` : `Событий: ${alarms.length}`,
         }),
       );
+    },
+  });
+
+  // sessionStorage: сеанс переживает обновление страницы и заканчивается вместе со вкладкой.
+  listeners.startListening({
+    actionCreator: loggedIn,
+    effect: ({ payload }) => writeStorage(SESSION_KEY, payload, "session"),
+  });
+  listeners.startListening({
+    matcher: isAnyOf(loggedOut, sessionExpired),
+    effect: () => {
+      lastReceivedAt = null;
+      removeStorage(SESSION_KEY, "session");
     },
   });
 

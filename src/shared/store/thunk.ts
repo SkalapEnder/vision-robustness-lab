@@ -10,10 +10,12 @@ export interface ThunkServices {
   api: ApiClient;
 }
 
-const createTypedThunk = createAsyncThunk.withTypes<{
+export interface ApiThunkConfig {
   extra: ThunkServices;
   rejectValue: ApiFailure;
-}>();
+}
+
+const createTypedThunk = createAsyncThunk.withTypes<ApiThunkConfig>();
 
 /**
  * Thunk для запроса к API. Ошибки сервера попадают в rejectWithValue,
