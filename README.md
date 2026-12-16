@@ -30,6 +30,7 @@
 ## Запуск
 
 ```bash
+npm install
 npm run dev
 ```
 
@@ -53,18 +54,6 @@ npm run dev
 | `npm run typecheck` | Проверка типов |
 | `npm run api:types` | Генерация типов из `contracts/openapi.json` |
 
-## Место в системе
-
-```mermaid
-flowchart LR
-  camera[IP-камера] --> edge[Edge-узел<br/>сжатая модель]
-  edge -- события и сомнительные кадры --> server[Облачный сервер<br/>полная модель, база событий]
-  server -- REST API --> web[Веб-панель<br/>этот репозиторий]
-  web --> user[Оператор и исследователь]
-```
-
-К edge-узлу панель напрямую не обращается.
-
 ## Модули
 
 | Модуль | Что делает |
@@ -74,8 +63,6 @@ flowchart LR
 | `metrics` | Сводные показатели и карта устойчивости к искажениям |
 | `notifications` | Уведомления о новых тревогах и ошибках загрузки |
 | `settings` | Тема, размер страницы, частота обновления |
-
-Папки и файлы описаны в [docs/project-structure.md](docs/project-structure.md), устройство приложения и причины решений в [docs/architecture.md](docs/architecture.md).
 
 ## Как проверить состояния загрузки
 
