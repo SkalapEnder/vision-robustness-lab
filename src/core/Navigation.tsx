@@ -6,6 +6,7 @@ import styles from "./Navigation.module.css";
 
 const links = [
   { href: "/", label: "Мониторинг" },
+  { href: "/journal", label: "Журнал" },
   { href: "/metrics", label: "Метрики" },
   { href: "/settings", label: "Настройки" },
 ];

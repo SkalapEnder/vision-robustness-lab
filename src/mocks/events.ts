@@ -14,7 +14,7 @@ interface StoredEvent {
   distortion: Distortion | null;
 }
 
-const HISTORY_SIZE = 400;
+const HISTORY_SIZE = 5000;
 const HISTORY_STEP_MS = 6 * 60 * 1000;
 const LIVE_STEP_MS = 20 * 1000;
 const labels = ["person", "person", "car", "car", "truck", "bicycle"] as const;

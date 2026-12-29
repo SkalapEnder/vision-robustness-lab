@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 import Alert from "@mui/material/Alert";
 import type { Frame, ModelResult } from "@/shared/api/types";
+import { getObjectLabel } from "@/shared/lib/eventLabels";
 import { formatPercent } from "@/shared/lib/format";
 import { useFrameImage } from "../hooks/useFrameImage";
-import { getObjectLabel } from "../model/labels";
 import { detectionStyles } from "./detectionStyles";
 import styles from "./FrameCanvas.module.css";
 

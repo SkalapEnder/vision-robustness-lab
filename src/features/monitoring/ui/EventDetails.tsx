@@ -1,8 +1,8 @@
 import Alert from "@mui/material/Alert";
 import Skeleton from "@mui/material/Skeleton";
 import type { ModelResult, MonitoringEvent } from "@/shared/api/types";
+import { alarmLabels, getObjectLabel } from "@/shared/lib/eventLabels";
 import { formatDateTime, formatInteger, formatPercent } from "@/shared/lib/format";
-import { alarmLabels, getObjectLabel } from "../model/labels";
 import { detectionStyles } from "./detectionStyles";
 import styles from "./EventDetails.module.css";
 import { FrameCanvas } from "./FrameCanvas";

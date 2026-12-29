@@ -162,6 +162,58 @@
         }
       }
     },
+    "/journal": {
+      "get": {
+        "operationId": "getJournal",
+        "summary": "Журнал: последние события одним ответом, новые первыми",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 10000
+            },
+            "description": "Сколько событий вернуть"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventJournal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет токена или он больше не действует",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/events": {
       "get": {
         "operationId": "listEvents",
@@ -672,6 +724,25 @@
             "type": "integer"
           },
           "size": {
+            "type": "integer"
+          }
+        }
+      },
+      "EventJournal": {
+        "type": "object",
+        "description": "total больше числа items, если событий на сервере больше, чем limit",
+        "required": [
+          "items",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            }
+          },
+          "total": {
             "type": "integer"
           }
         }

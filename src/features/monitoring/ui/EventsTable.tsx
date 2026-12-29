@@ -9,8 +9,8 @@ import TableHead from "@mui/material/TableHead";
 import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
 import type { Camera, Detection, EventPage } from "@/shared/api/types";
+import { alarmLabels, getObjectLabel } from "@/shared/lib/eventLabels";
 import { formatDateTime, formatPercent } from "@/shared/lib/format";
-import { alarmLabels, getObjectLabel } from "../model/labels";
 import styles from "./EventsTable.module.css";
 
 interface EventsTableProps {

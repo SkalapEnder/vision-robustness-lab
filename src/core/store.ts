@@ -1,5 +1,6 @@
 import { combineReducers, configureStore, isAnyOf, type UnknownAction } from "@reduxjs/toolkit";
 import { authSlice, loggedOut, sessionExpired } from "@/features/auth";
+import { journalSlice } from "@/features/journal";
 import { metricsSlice } from "@/features/metrics";
 import { monitoringSlice } from "@/features/monitoring";
 import { notificationsSlice } from "@/features/notifications";
@@ -10,6 +11,7 @@ import { listenersMiddleware } from "./listeners";
 const appReducer = combineReducers({
   [authSlice.reducerPath]: authSlice.reducer,
   [monitoringSlice.reducerPath]: monitoringSlice.reducer,
+  [journalSlice.reducerPath]: journalSlice.reducer,
   [metricsSlice.reducerPath]: metricsSlice.reducer,
   [notificationsSlice.reducerPath]: notificationsSlice.reducer,
   [settingsSlice.reducerPath]: settingsSlice.reducer,

@@ -1,6 +1,6 @@
 import { delay, http, HttpResponse } from "msw";
 import type { ApiFailure } from "@/shared/api/client";
-import type { EventPage, LoginRequest } from "@/shared/api/types";
+import type { EventJournal, EventPage, LoginRequest } from "@/shared/api/types";
 import { createEventStore } from "./events";
 import { isMockFailureEnabled } from "./failure";
 import { renderFrame } from "./frame";
@@ -71,6 +71,12 @@ export function createHandlers(server: MockServer) {
         page,
         size,
       });
+    }),
+
+    http.get(path("/journal"), ({ request }) => {
+      const limit = readInteger(new URL(request.url).searchParams.get("limit"), 10_000, 10_000);
+      const found = events.findEvents({ cameraId: null, from: null, to: null, onlyUncertain: false });
+      return HttpResponse.json<EventJournal>({ items: found.slice(0, limit), total: found.length });
     }),
 
     http.get(path("/events/:id"), ({ params }) => {
