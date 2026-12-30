@@ -1,0 +1,123 @@
+{
+  "Выбор события в ленте": {
+    "renderMs": 17.2,
+    "commits": 3,
+    "components": {
+      "total": 1879,
+      "MonitoringContainer": 3,
+      "Panel": 6,
+      "EventFilters": 3,
+      "EventsTable": 3,
+      "EventDetails": 3
+    }
+  },
+  "Открытие журнала": {
+    "renderMs": 715.9,
+    "commits": 6,
+    "components": {
+      "total": 132286,
+      "JournalContainer": 3,
+      "Panel": 3,
+      "JournalFilters": 1,
+      "JournalSummary": 1,
+      "JournalTable": 1,
+      "JournalRow": 5000
+    }
+  },
+  "Ввод буквы в поиск": {
+    "eventMs": 2384,
+    "eventRuns": [
+      2352,
+      2384,
+      2456
+    ],
+    "renderMs": 299.6,
+    "renderRuns": [
+      295.6,
+      299.6,
+      303.7
+    ],
+    "commits": 2,
+    "components": {
+      "total": 70904,
+      "JournalContainer": 1,
+      "Panel": 1,
+      "JournalFilters": 1,
+      "JournalSummary": 1,
+      "JournalTable": 1,
+      "JournalRow": 2642
+    }
+  },
+  "Очистка поиска": {
+    "eventMs": 4896,
+    "eventRuns": [
+      4584,
+      5000,
+      4896
+    ],
+    "renderMs": 637.3,
+    "renderRuns": [
+      569.4,
+      637.3,
+      672.3
+    ],
+    "commits": 2,
+    "components": {
+      "total": 132219,
+      "JournalContainer": 1,
+      "Panel": 1,
+      "JournalFilters": 1,
+      "JournalSummary": 1,
+      "JournalTable": 1,
+      "JournalRow": 5002
+    }
+  },
+  "Сортировка по задержке": {
+    "eventMs": 4848,
+    "eventRuns": [
+      4848,
+      4576,
+      5048
+    ],
+    "renderMs": 549.9,
+    "renderRuns": [
+      541.5,
+      549.9,
+      551
+    ],
+    "commits": 3,
+    "components": {
+      "total": 132224,
+      "JournalContainer": 1,
+      "Panel": 1,
+      "JournalFilters": 1,
+      "JournalSummary": 1,
+      "JournalTable": 1,
+      "JournalRow": 5002
+    }
+  },
+  "Кнопка «Обновить»": {
+    "eventMs": 4240,
+    "eventRuns": [
+      5608,
+      4240,
+      4240
+    ],
+    "renderMs": 1144.8,
+    "renderRuns": [
+      1226.3,
+      1119.1,
+      1144.8
+    ],
+    "commits": 4,
+    "components": {
+      "total": 264472,
+      "JournalContainer": 2,
+      "Panel": 2,
+      "JournalFilters": 2,
+      "JournalSummary": 2,
+      "JournalTable": 2,
+      "JournalRow": 10006
+    }
+  }
+}
