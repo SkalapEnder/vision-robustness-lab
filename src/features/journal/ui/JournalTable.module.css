@@ -1,3 +1,42 @@
 .container {
-  max-height: 65vh;
+  height: 65vh;
+  overflow: auto;
+  border-top: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  min-width: 1130px;
+  background: var(--surface);
+  font-weight: 500;
+}
+
+.body {
+  min-width: 1130px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 100px 130px 160px minmax(180px, 1fr) 140px 125px 290px;
+  align-items: center;
+  height: 44px;
+  border-bottom: 1px solid var(--border);
+}
+
+.row > * {
+  overflow: hidden;
+  padding: 0 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.body .row:hover {
+  background: var(--surface-muted);
+}
+
+.empty {
+  padding: 0 12px;
 }

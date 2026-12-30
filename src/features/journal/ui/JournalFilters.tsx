@@ -1,3 +1,4 @@
+import { memo } from "react";
 import Button from "@mui/material/Button";
 import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
@@ -21,7 +22,7 @@ const kindLabels: Record<JournalKind, string> = {
 
 const shrinkLabel = { inputLabel: { shrink: true } };
 
-export function JournalFilters({
+export const JournalFilters = memo(function JournalFilters({
   filters,
   cameras,
   isLoading,
@@ -75,4 +76,4 @@ export function JournalFilters({
       </Button>
     </div>
   );
-}
+});

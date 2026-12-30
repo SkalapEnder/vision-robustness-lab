@@ -30,6 +30,8 @@ export interface JournalRow {
   isUncertain: boolean;
   isNewAlarm: boolean;
   alarm: string | null;
+  /** Весь текст строки в нижнем регистре, чтобы не собирать его при каждом поиске. */
+  searchText: string;
 }
 
 export interface JournalSummary {
@@ -47,22 +49,30 @@ const describeDetections = (detections: Detection[]) =>
 export function buildRows(events: MonitoringEvent[], cameras: Camera[]): JournalRow[] {
   const cameraNames = new Map(cameras.map(({ id, name }) => [id, name]));
 
-  return events.map(({ id, camera_id, captured_at, is_uncertain, edge, alarm }) => ({
-    id,
-    cameraId: camera_id,
-    capturedAt: Date.parse(captured_at),
-    time: formatDateTime(captured_at),
-    camera: cameraNames.get(camera_id) ?? camera_id,
-    objects: describeDetections(edge.detections),
-    confidence:
-      edge.detections.length > 0
-        ? Math.min(...edge.detections.map(({ confidence }) => confidence))
-        : null,
-    latencyMs: edge.inference_ms,
-    isUncertain: is_uncertain,
-    isNewAlarm: alarm?.status === "new",
-    alarm: alarm && alarmLabels[alarm.status],
-  }));
+  return events.map(({ id, camera_id, captured_at, is_uncertain, edge, alarm }) => {
+    const time = formatDateTime(captured_at);
+    const camera = cameraNames.get(camera_id) ?? camera_id;
+    const objects = describeDetections(edge.detections);
+    const alarmLabel = alarm && alarmLabels[alarm.status];
+
+    return {
+      id,
+      cameraId: camera_id,
+      capturedAt: Date.parse(captured_at),
+      time,
+      camera,
+      objects,
+      confidence:
+        edge.detections.length > 0
+          ? Math.min(...edge.detections.map(({ confidence }) => confidence))
+          : null,
+      latencyMs: edge.inference_ms,
+      isUncertain: is_uncertain,
+      isNewAlarm: alarm?.status === "new",
+      alarm: alarmLabel,
+      searchText: `${id} ${time} ${camera} ${objects} ${alarmLabel ?? ""}`.toLowerCase(),
+    };
+  });
 }
 
 export function filterRows(rows: JournalRow[], { search, cameraId, kind }: JournalFilters) {
@@ -73,16 +83,16 @@ export function filterRows(rows: JournalRow[], { search, cameraId, kind }: Journ
       (!cameraId || row.cameraId === cameraId) &&
       (kind !== "uncertain" || row.isUncertain) &&
       (kind !== "alarm" || row.alarm !== null) &&
-      (!text ||
-        `${row.id} ${row.time} ${row.camera} ${row.objects} ${row.alarm ?? ""}`
-          .toLowerCase()
-          .includes(text)),
+      (!text || row.searchText.includes(text)),
   );
 }
 
+// Один Collator на все сравнения быстрее, чем localeCompare, который готовит правила каждый раз.
+const { compare: compareText } = new Intl.Collator("ru");
+
 const comparators: Record<SortKey, (a: JournalRow, b: JournalRow) => number> = {
   time: (a, b) => a.capturedAt - b.capturedAt,
-  camera: (a, b) => a.camera.localeCompare(b.camera, "ru"),
+  camera: (a, b) => compareText(a.camera, b.camera),
   confidence: (a, b) => (a.confidence ?? 0) - (b.confidence ?? 0),
   latency: (a, b) => a.latencyMs - b.latencyMs,
 };

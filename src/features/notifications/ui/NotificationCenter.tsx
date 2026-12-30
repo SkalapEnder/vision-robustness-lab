@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import Badge from "@mui/material/Badge";
 import Button from "@mui/material/Button";
-import Drawer from "@mui/material/Drawer";
 import { useSelector } from "react-redux";
 import { useAppDispatch } from "@/shared/store/useAppDispatch";
 import {
@@ -12,13 +11,23 @@ import {
   selectNotifications,
   selectUnreadCount,
 } from "../model/notificationsSlice";
-import { NotificationList } from "./NotificationList";
+
+const NotificationDrawer = lazy(() =>
+  import("./NotificationDrawer").then((module) => ({ default: module.NotificationDrawer })),
+);
 
 export function NotificationCenter() {
   const dispatch = useAppDispatch();
   const notifications = useSelector(selectNotifications);
   const unreadCount = useSelector(selectUnreadCount);
   const [isOpen, setIsOpen] = useState(false);
+  // Панель остаётся на странице после первого открытия, чтобы закрываться с анимацией.
+  const [wasOpened, setWasOpened] = useState(false);
+
+  const open = () => {
+    setIsOpen(true);
+    setWasOpened(true);
+  };
 
   const close = () => {
     setIsOpen(false);
@@ -30,19 +39,22 @@ export function NotificationCenter() {
       <Badge badgeContent={unreadCount} color="error">
         <Button
           color="inherit"
-          onClick={() => setIsOpen(true)}
+          onClick={open}
           aria-label={`Уведомления, непрочитанных: ${unreadCount}`}
         >
           Уведомления
         </Button>
       </Badge>
-      <Drawer anchor="right" open={isOpen} onClose={close}>
-        <NotificationList
-          notifications={notifications}
-          onClear={() => dispatch(cleared())}
-          onClose={close}
-        />
-      </Drawer>
+      {wasOpened && (
+        <Suspense fallback={null}>
+          <NotificationDrawer
+            isOpen={isOpen}
+            notifications={notifications}
+            onClear={() => dispatch(cleared())}
+            onClose={close}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

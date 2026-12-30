@@ -1,4 +1,4 @@
-import Chip from "@mui/material/Chip";
+import { memo, useMemo } from "react";
 import LinearProgress from "@mui/material/LinearProgress";
 import Skeleton from "@mui/material/Skeleton";
 import Table from "@mui/material/Table";
@@ -8,9 +8,8 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
-import type { Camera, Detection, EventPage } from "@/shared/api/types";
-import { alarmLabels, getObjectLabel } from "@/shared/lib/eventLabels";
-import { formatDateTime, formatPercent } from "@/shared/lib/format";
+import type { Camera, EventPage } from "@/shared/api/types";
+import { EventRow } from "./EventRow";
 import styles from "./EventsTable.module.css";
 
 interface EventsTableProps {
@@ -25,12 +24,7 @@ interface EventsTableProps {
 const COLUMNS = ["Время", "Камера", "Объекты", "Состояние"];
 const SKELETON_ROWS = 8;
 
-const describeDetections = (detections: Detection[]) =>
-  detections
-    .map(({ label, confidence }) => `${getObjectLabel(label)} ${formatPercent(confidence)}`)
-    .join(", ") || "нет";
-
-export function EventsTable({
+export const EventsTable = memo(function EventsTable({
   page,
   cameras,
   isLoading,
@@ -38,7 +32,10 @@ export function EventsTable({
   onSelect,
   onPageChange,
 }: EventsTableProps) {
-  const cameraNames = new Map(cameras.map(({ id, name }) => [id, name]));
+  const cameraNames = useMemo(
+    () => new Map(cameras.map(({ id, name }) => [id, name])),
+    [cameras],
+  );
 
   return (
     <div aria-busy={isLoading}>
@@ -71,39 +68,13 @@ export function EventsTable({
               </TableRow>
             )}
             {page?.items.map((event) => (
-              <TableRow
+              <EventRow
                 key={event.id}
-                hover
-                selected={event.id === selectedId}
-                className={styles.row}
-                onClick={() => onSelect(event.id)}
-              >
-                <TableCell>
-                  <button
-                    type="button"
-                    className={styles.select}
-                    aria-pressed={event.id === selectedId}
-                  >
-                    {formatDateTime(event.captured_at)}
-                  </button>
-                </TableCell>
-                <TableCell>{cameraNames.get(event.camera_id) ?? event.camera_id}</TableCell>
-                <TableCell>{describeDetections(event.edge.detections)}</TableCell>
-                <TableCell>
-                  <div className={styles.chips}>
-                    {event.alarm && (
-                      <Chip
-                        size="small"
-                        color={event.alarm.status === "new" ? "error" : "default"}
-                        label={alarmLabels[event.alarm.status]}
-                      />
-                    )}
-                    {event.is_uncertain && (
-                      <Chip size="small" variant="outlined" label="Сомнительное" />
-                    )}
-                  </div>
-                </TableCell>
-              </TableRow>
+                event={event}
+                camera={cameraNames.get(event.camera_id) ?? event.camera_id}
+                isSelected={event.id === selectedId}
+                onSelect={onSelect}
+              />
             ))}
           </TableBody>
         </Table>
@@ -124,4 +95,4 @@ export function EventsTable({
       )}
     </div>
   );
-}
+});

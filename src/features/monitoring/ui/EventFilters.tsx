@@ -1,3 +1,4 @@
+import { memo } from "react";
 import Button from "@mui/material/Button";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import MenuItem from "@mui/material/MenuItem";
@@ -16,7 +17,7 @@ interface EventFiltersProps {
 
 const shrinkLabel = { inputLabel: { shrink: true } };
 
-export function EventFilters({ filters, cameras, onChange, onReset }: EventFiltersProps) {
+export const EventFilters = memo(function EventFilters({ filters, cameras, onChange, onReset }: EventFiltersProps) {
   const isFiltered = Boolean(
     filters.cameraId || filters.from || filters.to || filters.onlyUncertain,
   );
@@ -71,4 +72,4 @@ export function EventFilters({ filters, cameras, onChange, onReset }: EventFilte
       )}
     </div>
   );
-}
+});

@@ -1,8 +1,9 @@
+import { memo } from "react";
 import { formatInteger, formatPercent } from "@/shared/lib/format";
 import type { JournalSummary as Summary } from "../model/journalView";
 import styles from "./JournalSummary.module.css";
 
-export function JournalSummary({ summary }: { summary: Summary }) {
+export const JournalSummary = memo(function JournalSummary({ summary }: { summary: Summary }) {
   const items = [
     { label: "Найдено", value: formatInteger(summary.count) },
     { label: "Сомнительных", value: formatPercent(summary.uncertainShare) },
@@ -20,4 +21,4 @@ export function JournalSummary({ summary }: { summary: Summary }) {
       ))}
     </dl>
   );
-}
+});

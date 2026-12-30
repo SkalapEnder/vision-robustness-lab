@@ -1,2 +1,2 @@
 export { loadEvents, monitoringSlice } from "./model/monitoringSlice";
-export { MonitoringContainer } from "./ui/MonitoringContainer";
+export { LazyMonitoring as MonitoringContainer } from "./ui/LazyMonitoring";

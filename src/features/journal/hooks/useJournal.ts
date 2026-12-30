@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { useAppDispatch } from "@/shared/store/useAppDispatch";
 import { loadJournal, selectJournal } from "../model/journalSlice";
@@ -13,5 +13,7 @@ export function useJournal() {
     return () => request.abort();
   }, [dispatch]);
 
-  return { journal, reload: () => void dispatch(loadJournal()) };
+  const reload = useCallback(() => void dispatch(loadJournal()), [dispatch]);
+
+  return { journal, reload };
 }

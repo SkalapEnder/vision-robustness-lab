@@ -1,10 +1,6 @@
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
+import { memo, useState } from "react";
 import TableSortLabel from "@mui/material/TableSortLabel";
+import { List } from "react-window";
 import type { JournalRow as Row, JournalSort, SortKey } from "../model/journalView";
 import { JournalRow } from "./JournalRow";
 import styles from "./JournalTable.module.css";
@@ -25,43 +21,64 @@ const columns: { label: string; sortKey?: SortKey }[] = [
   { label: "Состояние" },
 ];
 
-export function JournalTable({ rows, sort, onSort }: JournalTableProps) {
+/** Высота строки известна заранее, поэтому её не нужно измерять при прокрутке. */
+const ROW_HEIGHT = 44;
+const OVERSCAN = 6;
+const ariaSort = { asc: "ascending", desc: "descending" } as const;
+
+/**
+ * В DOM есть только видимые строки и небольшой запас. Обычный <table> для этого не подходит,
+ * поэтому таблицу для программ чтения с экрана описывают роли и номера строк.
+ */
+export const JournalTable = memo(function JournalTable({ rows, sort, onSort }: JournalTableProps) {
+  const [container, setContainer] = useState<HTMLDivElement | null>(null);
+
   return (
-    <TableContainer className={styles.container}>
-      <Table size="small" stickyHeader aria-label="Журнал событий">
-        <TableHead>
-          <TableRow>
-            {columns.map(({ label, sortKey }) => (
-              <TableCell
-                key={label}
-                sortDirection={sortKey === sort.key ? sort.direction : false}
-              >
-                {sortKey ? (
-                  <TableSortLabel
-                    active={sortKey === sort.key}
-                    direction={sortKey === sort.key ? sort.direction : "desc"}
-                    onClick={() => onSort(sortKey)}
-                  >
-                    {label}
-                  </TableSortLabel>
-                ) : (
-                  label
-                )}
-              </TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {rows.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={columns.length}>Ничего не найдено.</TableCell>
-            </TableRow>
-          )}
-          {rows.map((row) => (
-            <JournalRow key={row.id} row={row} />
+    <div
+      ref={setContainer}
+      className={styles.container}
+      role="table"
+      aria-label="Журнал событий"
+      aria-rowcount={rows.length + 1}
+      tabIndex={0}
+    >
+      <div role="rowgroup" className={styles.head}>
+        <div role="row" aria-rowindex={1} className={styles.row}>
+          {columns.map(({ label, sortKey }) => (
+            <div
+              key={label}
+              role="columnheader"
+              aria-sort={sortKey === sort.key ? ariaSort[sort.direction] : undefined}
+            >
+              {sortKey ? (
+                <TableSortLabel
+                  active={sortKey === sort.key}
+                  direction={sortKey === sort.key ? sort.direction : "desc"}
+                  onClick={() => onSort(sortKey)}
+                >
+                  {label}
+                </TableSortLabel>
+              ) : (
+                label
+              )}
+            </div>
           ))}
-        </TableBody>
-      </Table>
-    </TableContainer>
+        </div>
+      </div>
+      {rows.length === 0 ? (
+        <p className={styles.empty}>Ничего не найдено.</p>
+      ) : (
+        <List
+          role="rowgroup"
+          className={styles.body}
+          scrollElement={container}
+          rowComponent={JournalRow}
+          rowCount={rows.length}
+          rowHeight={ROW_HEIGHT}
+          rowProps={{ rows }}
+          overscanCount={OVERSCAN}
+        />
+      )}
+    </div>
   );
-}
+});

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Skeleton from "@mui/material/Skeleton";
 import { formatInteger } from "@/shared/lib/format";
 import { LoadError } from "@/shared/ui/LoadError";
@@ -13,22 +13,38 @@ import {
   summarizeRows,
   type JournalFilters as Filters,
   type JournalSort,
+  type SortKey,
 } from "../model/journalView";
 import styles from "./JournalContainer.module.css";
 import { JournalFilters } from "./JournalFilters";
 import { JournalSummary } from "./JournalSummary";
 import { JournalTable } from "./JournalTable";
 
-// Начальная версия для второго ассаймента: без мемоизации и виртуализации, чтобы было с чем сравнивать.
 export function JournalContainer() {
   const { journal, reload } = useJournal();
   const [filters, setFilters] = useState<Filters>({ search: "", cameraId: "", kind: "all" });
   const [sort, setSort] = useState<JournalSort>({ key: "time", direction: "desc" });
 
   const { data, error } = journal;
-  const rows = data
-    ? sortRows(filterRows(buildRows(data.items, data.cameras), filters), sort)
-    : [];
+  // Каждый шаг зависит только от своих данных: поиск не запускает ни подготовку строк, ни сортировку.
+  const allRows = useMemo(() => (data ? buildRows(data.items, data.cameras) : []), [data]);
+  const sortedRows = useMemo(() => sortRows(allRows, sort), [allRows, sort]);
+  const rows = useMemo(() => filterRows(sortedRows, filters), [sortedRows, filters]);
+  const summary = useMemo(() => summarizeRows(rows), [rows]);
+
+  // Постоянные ссылки на функции, иначе memo у дочерних компонентов не сработает.
+  const changeFilters = useCallback(
+    (change: Partial<Filters>) => setFilters((current) => ({ ...current, ...change })),
+    [],
+  );
+  const changeSort = useCallback(
+    (key: SortKey) =>
+      setSort((current) => ({
+        key,
+        direction: current.key === key && current.direction === "desc" ? "asc" : "desc",
+      })),
+    [],
+  );
 
   return (
     <Panel
@@ -46,20 +62,11 @@ export function JournalContainer() {
             filters={filters}
             cameras={data.cameras}
             isLoading={journal.status === "loading"}
-            onChange={(change) => setFilters({ ...filters, ...change })}
+            onChange={changeFilters}
             onReload={reload}
           />
-          <JournalSummary summary={summarizeRows(rows)} />
-          <JournalTable
-            rows={rows}
-            sort={sort}
-            onSort={(key) =>
-              setSort({
-                key,
-                direction: sort.key === key && sort.direction === "desc" ? "asc" : "desc",
-              })
-            }
-          />
+          <JournalSummary summary={summary} />
+          <JournalTable rows={rows} sort={sort} onSort={changeSort} />
         </div>
       )}
     </Panel>

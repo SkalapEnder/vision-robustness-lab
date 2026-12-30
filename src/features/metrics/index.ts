@@ -1,2 +1,2 @@
 export { metricsSlice } from "./model/metricsSlice";
-export { MetricsContainer } from "./ui/MetricsContainer";
+export { LazyMetrics as MetricsContainer } from "./ui/LazyMetrics";
