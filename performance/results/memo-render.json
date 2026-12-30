@@ -1,0 +1,120 @@
+{
+  "Выбор события в ленте": {
+    "renderMs": 3.5,
+    "commits": 3,
+    "components": {
+      "total": 121,
+      "MonitoringContainer": 3,
+      "Panel": 6,
+      "EventsTable": 1,
+      "EventRow": 1,
+      "EventDetails": 3
+    }
+  },
+  "Открытие журнала": {
+    "renderMs": 736.2,
+    "commits": 6,
+    "components": {
+      "total": 132286,
+      "JournalContainer": 3,
+      "Panel": 3,
+      "JournalFilters": 1,
+      "JournalSummary": 1,
+      "JournalTable": 1,
+      "JournalRow": 5000
+    }
+  },
+  "Ввод буквы в поиск": {
+    "eventMs": 248,
+    "eventRuns": [
+      248,
+      256,
+      248
+    ],
+    "renderMs": 6.3,
+    "renderRuns": [
+      7.2,
+      6.3,
+      5.8
+    ],
+    "commits": 2,
+    "components": {
+      "total": 209,
+      "JournalContainer": 1,
+      "Panel": 1,
+      "JournalFilters": 1,
+      "JournalSummary": 1,
+      "JournalTable": 1
+    }
+  },
+  "Очистка поиска": {
+    "eventMs": 2600,
+    "eventRuns": [
+      2568,
+      2696,
+      2600
+    ],
+    "renderMs": 285.7,
+    "renderRuns": [
+      285.7,
+      296.4,
+      282.9
+    ],
+    "commits": 2,
+    "components": {
+      "total": 61524,
+      "JournalContainer": 1,
+      "Panel": 1,
+      "JournalFilters": 1,
+      "JournalSummary": 1,
+      "JournalTable": 1,
+      "JournalRow": 2360
+    }
+  },
+  "Сортировка по задержке": {
+    "eventMs": 728,
+    "eventRuns": [
+      728,
+      728,
+      696
+    ],
+    "renderMs": 8.5,
+    "renderRuns": [
+      8.5,
+      6.5,
+      8.7
+    ],
+    "commits": 2,
+    "components": {
+      "total": 99,
+      "JournalContainer": 1,
+      "Panel": 1,
+      "JournalSummary": 1,
+      "JournalTable": 1
+    }
+  },
+  "Кнопка «Обновить»": {
+    "eventMs": 64,
+    "eventRuns": [
+      1624,
+      64,
+      64
+    ],
+    "renderMs": 564.4,
+    "renderRuns": [
+      564.4,
+      555.3,
+      572.3
+    ],
+    "commits": 4,
+    "components": {
+      "total": 132332,
+      "JournalContainer": 2,
+      "Panel": 2,
+      "JournalFilters": 2,
+      "JournalSummary": 1,
+      "JournalTable": 1,
+      "JournalRow": 5002
+    }
+  }
+}

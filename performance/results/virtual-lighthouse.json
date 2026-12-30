@@ -1,0 +1,30 @@
+{
+  "Форма входа": {
+    "finalUrl": "http://localhost:3102/",
+    "score": 96,
+    "scoreRuns": [
+      89,
+      99,
+      96
+    ],
+    "fcpMs": 609,
+    "lcpMs": 788,
+    "tbtMs": 228,
+    "speedIndexMs": 683,
+    "domElements": 70
+  },
+  "Журнал": {
+    "finalUrl": "http://localhost:3102/journal",
+    "score": 82,
+    "scoreRuns": [
+      82,
+      91,
+      81
+    ],
+    "fcpMs": 615,
+    "lcpMs": 1311,
+    "tbtMs": 730,
+    "speedIndexMs": 1289,
+    "domElements": 266
+  }
+}
